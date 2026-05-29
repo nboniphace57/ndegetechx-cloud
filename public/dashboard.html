@@ -1,0 +1,22 @@
+<h1>Dashboard</h1>
+
+<p id="msg"></p>
+
+<button onclick="logout()">Logout</button>
+
+<script>
+fetch("/dashboard")
+.then(res=>res.json())
+.then(data=>{
+document.getElementById("msg").innerText = data.message;
+
+if(!data.success){
+window.location.href="/login.html";
+}
+});
+
+function logout(){
+fetch("/logout")
+.then(()=>window.location.href="/login.html");
+}
+</script>

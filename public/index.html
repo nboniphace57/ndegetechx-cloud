@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NdegeTechX Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#06140f,#001a1a);
+overflow:hidden;
+}
+
+/* glow background */
+body::before{
+content:"";
+position:absolute;
+width:400px;
+height:400px;
+background:#00ff99;
+filter:blur(120px);
+opacity:0.2;
+top:-100px;
+left:-100px;
+}
+
+body::after{
+content:"";
+position:absolute;
+width:400px;
+height:400px;
+background:#00ccff;
+filter:blur(120px);
+opacity:0.2;
+bottom:-100px;
+right:-100px;
+}
+
+.card{
+position:relative;
+width:100%;
+max-width:380px;
+padding:25px;
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(15px);
+border-radius:18px;
+border:1px solid rgba(255,255,255,0.15);
+box-shadow:0 0 25px rgba(0,255,180,0.1);
+z-index:1;
+}
+
+h2{
+text-align:center;
+color:#fff;
+margin-bottom:20px;
+font-weight:600;
+}
+
+input, select{
+width:100%;
+padding:12px;
+margin-bottom:12px;
+border-radius:10px;
+border:none;
+outline:none;
+background:rgba(255,255,255,0.08);
+color:#fff;
+}
+
+input::placeholder{
+color:#ccc;
+}
+
+select{
+cursor:pointer;
+color:#fff;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-weight:600;
+transition:0.3s;
+}
+
+.login{
+background:linear-gradient(90deg,#00ff99,#00ccff);
+color:#000;
+}
+
+.register{
+background:transparent;
+border:1px solid #00ff99;
+color:#00ff99;
+}
+
+button:hover{
+transform:translateY(-2px);
+opacity:0.9;
+}
+
+/* remember + forgot */
+.extra{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:10px;
+font-size:13px;
+color:#ccc;
+}
+
+.extra a{
+color:#00ff99;
+text-decoration:none;
+}
+
+.extra a:hover{
+text-decoration:underline;
+}
+
+@media(max-width:420px){
+.card{
+margin:15px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>NdegeTechX Login</h2>
+
+<input id="email" type="email" placeholder="Enter Email">
+<input id="password" type="password" placeholder="Enter Password">
+
+<div class="extra">
+<label>
+<input type="checkbox" id="remember"> Remember me
+</label>
+
+<a href="#" onclick="forgotPassword()">Forgot password?</a>
+</div>
+
+<select id="role">
+<option value="user">User</option>
+<option value="seller">Seller</option>
+<option value="blogger">Blogger</option>
+<option value="publisher">Publisher</option>
+<option value="admin">Admin</option>
+</select>
+
+<button class="login" onclick="login()">Login</button>
+<button class="register" onclick="register()">Register</button>
+</div>
+
+<script>
+
+/* AUTO FILL REMEMBERED EMAIL */
+window.onload = function(){
+let saved = localStorage.getItem("ndegetechx_user");
+if(saved){
+email.value = saved;
+document.getElementById("remember").checked = true;
+}
+}
+
+/* REGISTER */
+async function register(){
+let res = await fetch("/register",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+email:email.value,
+password:password.value,
+role:role.value
+})
+});
+
+let data = await res.json();
+alert(data.message);
+}
+
+/* LOGIN */
+async function login(){
+
+let res = await fetch("/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+email:email.value,
+password:password.value
+})
+});
+
+let data = await res.json();
+
+if(!data.success){
+alert(data.message);
+return;
+}
+
+/* Remember me */
+if(document.getElementById("remember").checked){
+localStorage.setItem("ndegetechx_user", email.value);
+}
+
+/* ROLE REDIRECT */
+if(data.role === "admin"){
+window.location.href="/admin/index.html";
+}
+else if(data.role === "seller"){
+window.location.href="/seller/index.html";
+}
+else if(data.role === "blogger"){
+window.location.href="/blogger/index.html";
+}
+else if(data.role === "publisher"){
+window.location.href="/publisher/index.html";
+}
+else{
+window.location.href="/dashboard/index.html";
+}
+
+}
+
+/* FORGOT PASSWORD (TEMP UI) */
+function forgotPassword(){
+let emailInput = prompt("Enter your email for reset:");
+if(emailInput){
+alert("Reset link sent to: " + emailInput + " (demo)");
+}
+}
+
+</script>
+
+</body>
+</html>
